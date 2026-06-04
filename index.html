@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calorie Deficit Calculator</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 500px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 0 10px rgba(0,0,0,.15);
+}
+
+h1 {
+    text-align: center;
+}
+
+label {
+    display: block;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    box-sizing: border-box;
+}
+
+.radio-group {
+    margin-top: 8px;
+}
+
+.radio-group label {
+    display: inline-block;
+    margin-right: 15px;
+    font-weight: normal;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.calculate {
+    background-color: #28a745;
+    color: white;
+    border: none;
+}
+
+.reset {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+}
+
+.results {
+    margin-top: 20px;
+    background-color: #eef7ee;
+    padding: 15px;
+    border-radius: 8px;
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Calorie Calculator</h1>
+
+    <label>Name</label>
+    <input type="text" id="name">
+
+    <label>Age</label>
+    <input type="number" id="age">
+
+    <label>Weight (kg)</label>
+    <input type="number" id="weight" step="0.1">
+
+    <label>Height (cm)</label>
+    <input type="number" id="height" step="0.1">
+
+    <label>Sex</label>
+    <div class="radio-group">
+        <label><input type="radio" name="sex" value="Male"> Male</label>
+        <label><input type="radio" name="sex" value="Female"> Female</label>
+    </div>
+
+    <label>Activity Level</label>
+    <select id="activity">
+        <option value="">Select One</option>
+        <option value="1.2">Sedentary</option>
+        <option value="1.375">Lightly Active</option>
+        <option value="1.55">Moderately Active</option>
+        <option value="1.725">Very Active</option>
+    </select>
+
+    <button class="calculate" onclick="calculateCalories()">
+        Calculate
+    </button>
+
+    <button class="reset" onclick="resetForm()">
+        Reset
+    </button>
+
+    <div class="results" id="results"></div>
+
+</div>
+
+<script>
+
+function calculateCalories() {
+
+    const name = document.getElementById("name").value;
+    const age = parseInt(document.getElementById("age").value);
+    const weight = parseFloat(document.getElementById("weight").value);
+    const height = parseFloat(document.getElementById("height").value);
+    const activity = parseFloat(document.getElementById("activity").value);
+
+    const sexSelection =
+        document.querySelector('input[name="sex"]:checked');
+
+    if (
+        !name ||
+        !age ||
+        !weight ||
+        !height ||
+        !activity ||
+        !sexSelection
+    ) {
+        alert("Please complete all fields.");
+        return;
+    }
+
+    const sex = sexSelection.value;
+
+    let bmr;
+
+    if (sex === "Male") {
+        bmr =
+            (10 * weight) +
+            (6.25 * height) -
+            (5 * age) +
+            5;
+    } else {
+        bmr =
+            (10 * weight) +
+            (6.25 * height) -
+            (5 * age) -
+            161;
+    }
+
+    const maintenanceCalories = bmr * activity;
+    const weightLossCalories = maintenanceCalories - 500;
+
+    document.getElementById("results").style.display = "block";
+
+    document.getElementById("results").innerHTML =
+        "<h2>Results</h2>" +
+        "<p><strong>Name:</strong> " + name + "</p>" +
+        "<p><strong>Sex:</strong> " + sex + "</p>" +
+        "<p><strong>Age:</strong> " + age + "</p>" +
+        "<p><strong>Weight:</strong> " + weight + " kg</p>" +
+        "<p><strong>Height:</strong> " + height + " cm</p>" +
+        "<p><strong>BMR:</strong> " +
+        Math.round(bmr) +
+        " calories/day</p>" +
+        "<p><strong>Maintenance Calories:</strong> " +
+        Math.round(maintenanceCalories) +
+        " calories/day</p>" +
+        "<p><strong>Recommended Calories for Weight Loss:</strong> " +
+        Math.round(weightLossCalories) +
+        " calories/day</p>";
+}
+
+function resetForm() {
+
+    document.getElementById("name").value = "";
+    document.getElementById("age").value = "";
+    document.getElementById("weight").value = "";
+    document.getElementById("height").value = "";
+    document.getElementById("activity").value = "";
+
+    const radios =
+        document.querySelectorAll('input[name="sex"]');
+
+    radios.forEach(radio => radio.checked = false);
+
+    document.getElementById("results").style.display = "none";
+}
+
+</script>
+
+</body>
+</html>
